@@ -179,8 +179,13 @@
     </div>
   </div>
 
-  <!-- 4. QR CODE (GERAR E LER DA GALERIA) -->
+  <!-- 4. QR CODE (CÂMERA, GERADOR E GALERIA) -->
   <div id="tab-qr" class="tab-content">
+    <div class="card">
+      <label>📷 Ler QR Code pela Câmera:</label>
+      <button type="button" class="action-btn" id="btnLerQrCamera" style="background: #ff5c00;">📷 Abrir Câmera para Ler</button>
+    </div>
+
     <div class="card">
       <label for="textoQr">🎨 Criar QR Code:</label>
       <input type="text" id="textoQr" placeholder="Digite link, texto ou Pix...">
@@ -189,18 +194,21 @@
         <img id="imgQr" src="" alt="QR Code" style="border: 4px solid white; border-radius: 8px; max-width: 180px;">
       </div>
     </div>
+
     <div class="card">
       <label for="qrFotoInput">🖼️ Ler QR Code da Galeria / Imagem:</label>
       <p style="font-size: 12px; color: var(--hint); margin: 0 0 10px 0;">Escolha uma captura de tela ou foto:</p>
       <input type="file" id="qrFotoInput" accept="image/*">
       <button type="button" class="action-btn" id="btnLerQrFoto" style="background: #28a745;">🔍 Ler QR Code da Imagem</button>
-      <div id="boxQrLido" class="result-box" style="display: none;">
-        <strong>Conteúdo Identificado:</strong>
-        <p id="textoQrLido" style="margin: 8px 0; font-size: 13px; font-weight: bold;"></p>
-        <div style="display: flex; gap: 8px; margin-top: 10px;">
-          <button type="button" class="action-btn" id="btnCopiarQrLido" style="padding: 8px; font-size: 13px;">📋 Copiar</button>
-          <button type="button" class="action-btn" id="btnAbrirLinkQr" style="padding: 8px; font-size: 13px; display: none; background: #007bff;">🔗 Abrir Link</button>
-        </div>
+    </div>
+
+    <!-- Caixa de Resultado Unificada (Câmera + Galeria) -->
+    <div id="boxQrLido" class="result-box" style="display: none;">
+      <strong>Conteúdo Identificado:</strong>
+      <p id="textoQrLido" style="margin: 8px 0; font-size: 13px; font-weight: bold;"></p>
+      <div style="display: flex; gap: 8px; margin-top: 10px;">
+        <button type="button" class="action-btn" id="btnCopiarQrLido" style="padding: 8px; font-size: 13px;">📋 Copiar</button>
+        <button type="button" class="action-btn" id="btnAbrirLinkQr" style="padding: 8px; font-size: 13px; display: none; background: #007bff;">🔗 Abrir Link</button>
       </div>
     </div>
   </div>
@@ -416,7 +424,39 @@
         });
       }
 
-      // 4. QR Code
+      // 4. QR Code (Câmera, Gerador e Galeria)
+      var btnLerQrCamera = document.getElementById('btnLerQrCamera');
+      if (btnLerQrCamera) {
+        btnLerQrCamera.addEventListener('click', function() {
+          haptic();
+          if (tg && typeof tg.showScanQrPopup === 'function') {
+            tg.showScanQrPopup({ text: 'Aponte a câmera para o QR Code' }, function(codigoLido) {
+              if (codigoLido) {
+                tg.closeScanQrPopup();
+                var boxLido = document.getElementById('boxQrLido');
+                var textoLido = document.getElementById('textoQrLido');
+                var btnAbrir = document.getElementById('btnAbrirLinkQr');
+
+                textoLido.innerText = codigoLido;
+                boxLido.style.display = 'block';
+
+                if (codigoLido.indexOf('http://') === 0 || codigoLido.indexOf('https://') === 0) {
+                  btnAbrir.style.display = 'block';
+                  btnAbrir.onclick = function() {
+                    abrirLink(codigoLido);
+                  };
+                } else {
+                  btnAbrir.style.display = 'none';
+                }
+                return true;
+              }
+            });
+          } else {
+            alert('A câmera nativa funciona quando o app é aberto dentro do Telegram no celular.');
+          }
+        });
+      }
+
       var btnGerarQr = document.getElementById('btnGerarQr');
       if (btnGerarQr) {
         btnGerarQr.addEventListener('click', function() {
