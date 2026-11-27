@@ -130,7 +130,7 @@
     <button type="button" class="tab-btn" data-target="tab-links">🔗 Links</button>
     <button type="button" class="tab-btn" data-target="tab-qr">🔳 QR Code</button>
     <button type="button" class="tab-btn" data-target="tab-ocr">📄 Img p/ Texto</button>
-    <button type="button" class="tab-btn" data-target="tab-transcribe">🎙️ Voz</button>
+    <button type="button" class="tab-btn" data-target="tab-transcribe">🎙️ Voz & TTS</button>
     <button type="button" class="tab-btn" data-target="tab-translate">🌐 Tradutor</button>
     <button type="button" class="tab-btn" data-target="tab-calc">🔢 Calc</button>
     <button type="button" class="tab-btn" data-target="tab-media">🎵 Mídia</button>
@@ -234,16 +234,35 @@
     </div>
   </div>
 
-  <!-- 6. VOZ PARA TEXTO -->
+  <!-- 6. VOZ PARA TEXTO & TEXTO PARA VOZ (TTS) -->
   <div id="tab-transcribe" class="tab-content">
     <div class="card">
-      <label>Reconhecimento de Fala:</label>
+      <label>🎙️ Voz para Texto (Ditado):</label>
       <button type="button" id="btnGravarVoz" class="action-btn">🎙️ Iniciar Escuta</button>
       <p id="statusGravador" style="font-size: 12px; color: var(--hint); margin: 6px 0 10px 0; text-align: center;">Clique para falar via microfone.</p>
       
       <label for="textoTranscricao">Texto Transcrito:</label>
       <textarea id="textoTranscricao" placeholder="O que falar aparecerá aqui..."></textarea>
       <button type="button" class="action-btn" id="btnCopiarTranscricao" style="padding: 10px; font-size: 13px; background: #28a745;">📋 Copiar Texto</button>
+    </div>
+
+    <div class="card">
+      <label for="textoParaFalar">🔊 Texto para Voz (Ler em Voz Alta):</label>
+      <textarea id="textoParaFalar" placeholder="Cole ou digite o texto para o celular ler em voz alta..."></textarea>
+      
+      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+        <select id="velocidadeVoz" style="margin: 0;">
+          <option value="1.0">Velocidade: Normal (1.0x)</option>
+          <option value="0.8">Velocidade: Lenta (0.8x)</option>
+          <option value="1.25">Velocidade: Rápida (1.25x)</option>
+        </select>
+        <button type="button" class="action-btn" id="btnFalarTexto" style="width: auto; padding: 10px 16px; background: #2481cc;">▶️ Ouvir</button>
+        <button type="button" class="action-btn" id="btnPararFala" style="width: auto; padding: 10px 14px; background: #d9534f;">⏹️</button>
+      </div>
+
+      <button type="button" class="action-btn btn-link-ext" data-url="https://www.invertexto.com/texto-para-voz" style="background: #333; font-size: 13px; padding: 10px;">
+        📥 Baixar Áudio MP3 (Invertexto TTS)
+      </button>
     </div>
   </div>
 
@@ -552,7 +571,7 @@
         });
       }
 
-      // 5. Extrator de Imagem para Texto via API Leve (OCR.space - sem travar o navegador)
+      // 5. Extrator de Imagem para Texto via API Leve (OCR.space)
       var btnExtrairTexto = document.getElementById('btnExtrairTexto');
       if (btnExtrairTexto) {
         btnExtrairTexto.addEventListener('click', function() {
@@ -579,7 +598,7 @@
           var formData = new FormData();
           formData.append('file', file);
           formData.append('language', 'por');
-          formData.append('apikey', 'helloworld'); // Chave pública gratuita para testes leves
+          formData.append('apikey', 'helloworld');
 
           fetch('https://api.ocr.space/parse/image', {
             method: 'POST',
@@ -614,7 +633,7 @@
         });
       }
 
-      // 6. Voz para Texto
+      // 6. Voz para Texto & Texto para Voz (TTS)
       var recognition = null;
       var gravando = false;
       var textoConsolidado = '';
@@ -691,6 +710,40 @@
           var txt = campoTexto.value;
           if (!txt) return alert('Nenhum texto para copiar.');
           navigator.clipboard.writeText(txt).then(function() { alert('Texto copiado com sucesso!'); });
+        });
+      }
+
+      // Text-to-Speech (Leitura em Voz Alta)
+      var btnFalarTexto = document.getElementById('btnFalarTexto');
+      var btnPararFala = document.getElementById('btnPararFala');
+
+      if (btnFalarTexto) {
+        btnFalarTexto.addEventListener('click', function() {
+          haptic();
+          var campoFala = document.getElementById('textoParaFalar');
+          var texto = campoFala ? campoFala.value.trim() : '';
+          var vel = parseFloat(document.getElementById('velocidadeVoz').value) || 1.0;
+
+          if (!texto) return alert('Digite ou cole um texto para ouvir.');
+
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            var utterance = new SpeechSynthesisUtterance(texto);
+            utterance.lang = 'pt-BR';
+            utterance.rate = vel;
+            window.speechSynthesis.speak(utterance);
+          } else {
+            alert('Seu navegador não suporta leitura nativa. Use o botão "Baixar Áudio MP3" abaixo.');
+          }
+        });
+      }
+
+      if (btnPararFala) {
+        btnPararFala.addEventListener('click', function() {
+          haptic();
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
         });
       }
 
