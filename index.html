@@ -251,16 +251,22 @@
       <textarea id="textoParaFalar" placeholder="Cole ou digite o texto para ouvir..."></textarea>
       
       <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-        <select id="velocidadeVoz" style="margin: 0;">
-          <option value="1.0">Velocidade: Normal (1.0x)</option>
-          <option value="0.8">Velocidade: Lenta (0.8x)</option>
-          <option value="1.25">Velocidade: Rápida (1.25x)</option>
+        <select id="vozSelecionada" style="margin: 0;">
+          <option value="Camila">Voz: Camila (PT-BR)</option>
+          <option value="Ricardo">Voz: Ricardo (PT-BR)</option>
         </select>
-        <button type="button" class="action-btn" id="btnFalarTexto" style="width: auto; padding: 10px 16px; background: #2481cc;">▶️ Ouvir</button>
-        <button type="button" class="action-btn" id="btnPararFala" style="width: auto; padding: 10px 14px; background: #d9534f;">⏹️</button>
+        <select id="velocidadeVoz" style="margin: 0;">
+          <option value="1.0">1.0x (Normal)</option>
+          <option value="0.8">0.8x (Lenta)</option>
+          <option value="1.25">1.25x (Rápida)</option>
+        </select>
       </div>
 
-      <!-- Leitor de áudio nativo para contornar o bloqueio do WebView -->
+      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+        <button type="button" class="action-btn" id="btnFalarTexto" style="background: #2481cc;">▶️ Ouvir Agora</button>
+        <button type="button" class="action-btn" id="btnPararFala" style="width: auto; padding: 12px 16px; background: #d9534f;">⏹️</button>
+      </div>
+
       <audio id="playerTts" style="display: none;"></audio>
 
       <button type="button" class="action-btn btn-link-ext" data-url="https://www.invertexto.com/texto-para-voz" style="background: #333; font-size: 13px; padding: 10px;">
@@ -636,7 +642,7 @@
         });
       }
 
-      // 6. Voz para Texto & Texto para Voz (TTS)
+      // 6. Voz para Texto & Texto para Voz (TTS via StreamElements)
       var recognition = null;
       var gravando = false;
       var textoConsolidado = '';
@@ -716,7 +722,6 @@
         });
       }
 
-      // Text-to-Speech via Áudio Direto (Compatível com o WebView do Telegram)
       var btnFalarTexto = document.getElementById('btnFalarTexto');
       var btnPararFala = document.getElementById('btnPararFala');
       var playerTts = document.getElementById('playerTts');
@@ -726,23 +731,24 @@
           haptic();
           var campoFala = document.getElementById('textoParaFalar');
           var texto = campoFala ? campoFala.value.trim() : '';
+          var voz = document.getElementById('vozSelecionada').value || 'Camila';
           var vel = parseFloat(document.getElementById('velocidadeVoz').value) || 1.0;
 
           if (!texto) return alert('Digite ou cole um texto para ouvir.');
 
-          var textoCortado = texto.substring(0, 200);
-          var urlAudio = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=' + encodeURIComponent(textoCortado);
+          var textoCortado = texto.substring(0, 300);
+          var urlAudio = 'https://api.streamelements.com/kappa/v2/speech?voice=' + voz + '&text=' + encodeURIComponent(textoCortado);
 
           playerTts.pause();
           playerTts.src = urlAudio;
           playerTts.playbackRate = vel;
           
-          btnFalarTexto.innerText = '⏳...';
+          btnFalarTexto.innerText = '⏳ A carregar...';
           playerTts.play().then(function() {
-            btnFalarTexto.innerText = '▶️ Ouvir';
+            btnFalarTexto.innerText = '▶️ Ouvir Agora';
           }).catch(function() {
-            btnFalarTexto.innerText = '▶️ Ouvir';
-            alert('Não foi possível reproduzir o áudio diretamente. Utilize o botão "Baixar Áudio MP3" abaixo.');
+            btnFalarTexto.innerText = '▶️ Ouvir Agora';
+            abrirLink(urlAudio);
           });
         });
       }
@@ -752,7 +758,7 @@
           haptic();
           playerTts.pause();
           playerTts.currentTime = 0;
-          if (btnFalarTexto) btnFalarTexto.innerText = '▶️ Ouvir';
+          if (btnFalarTexto) btnFalarTexto.innerText = '▶️ Ouvir Agora';
         });
       }
 
