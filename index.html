@@ -238,40 +238,31 @@
   <div id="tab-transcribe" class="tab-content">
     <div class="card">
       <label>🎙️ Voz para Texto (Ditado):</label>
-      <button type="button" id="btnGravarVoz" class="action-btn">🎙️ Iniciar Escuta</button>
-      <p id="statusGravador" style="font-size: 12px; color: var(--hint); margin: 6px 0 10px 0; text-align: center;">Clique para falar via microfone.</p>
-      
-      <label for="textoTranscricao">Texto Transcrito:</label>
-      <textarea id="textoTranscricao" placeholder="O que falar aparecerá aqui..."></textarea>
-      <button type="button" class="action-btn" id="btnCopiarTranscricao" style="padding: 10px; font-size: 13px; background: #28a745;">📋 Copiar Texto</button>
+      <p style="font-size: 12px; color: var(--hint); margin: 0 0 8px 0;">Toque na caixa abaixo e use o microfone do teclado, ou clique no botão abaixo para usar no Chrome:</p>
+      <textarea id="textoTranscricao" placeholder="Toque aqui e aperte o microfone do seu teclado para ditar..."></textarea>
+      <div class="grid-buttons">
+        <button type="button" class="action-btn" id="btnCopiarTranscricao" style="background: #28a745;">📋 Copiar Texto</button>
+        <button type="button" class="action-btn" id="btnGravarVoz" style="background: #2481cc;">🎙️ Escuta Web</button>
+      </div>
+      <p id="statusGravador" style="font-size: 11px; color: var(--hint); margin: 6px 0 0 0; text-align: center;"></p>
+      <button type="button" class="action-btn btn-link-ext" data-url="https://lucidiojf.github.io/Quick-Tools/" style="background: #555; margin-top: 8px; font-size: 12px; padding: 9px;">
+        🌐 Abrir no Chrome (Desbloqueia Microfone)
+      </button>
     </div>
 
     <div class="card">
-      <label for="textoParaFalar">🔊 Texto para Voz (Ler em Voz Alta):</label>
-      <textarea id="textoParaFalar" placeholder="Cole ou digite o texto para ouvir..."></textarea>
+      <label for="textoParaFalar">🔊 Texto para Voz (Gerar Áudio MP3):</label>
+      <textarea id="textoParaFalar" placeholder="Digite ou cole o texto para ouvir ou baixar em MP3..."></textarea>
       
-      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-        <select id="vozSelecionada" style="margin: 0;">
-          <option value="Camila">Voz: Camila (PT-BR)</option>
-          <option value="Ricardo">Voz: Ricardo (PT-BR)</option>
-        </select>
-        <select id="velocidadeVoz" style="margin: 0;">
-          <option value="1.0">1.0x (Normal)</option>
-          <option value="0.8">0.8x (Lenta)</option>
-          <option value="1.25">1.25x (Rápida)</option>
-        </select>
+      <select id="vozSelecionada">
+        <option value="Camila">Voz: Camila (Feminina PT-BR)</option>
+        <option value="Ricardo">Voz: Ricardo (Masculina PT-BR)</option>
+      </select>
+
+      <div class="grid-buttons">
+        <button type="button" class="action-btn" id="btnFalarTexto" style="background: #2481cc;">▶️ Ouvir / Baixar MP3</button>
+        <button type="button" class="action-btn btn-link-ext" data-url="https://www.invertexto.com/texto-para-voz" style="background: #333;">🌐 Invertexto TTS</button>
       </div>
-
-      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-        <button type="button" class="action-btn" id="btnFalarTexto" style="background: #2481cc;">▶️ Ouvir Agora</button>
-        <button type="button" class="action-btn" id="btnPararFala" style="width: auto; padding: 12px 16px; background: #d9534f;">⏹️</button>
-      </div>
-
-      <audio id="playerTts" style="display: none;"></audio>
-
-      <button type="button" class="action-btn btn-link-ext" data-url="https://www.invertexto.com/texto-para-voz" style="background: #333; font-size: 13px; padding: 10px;">
-        📥 Baixar Áudio MP3 (Invertexto TTS)
-      </button>
     </div>
   </div>
 
@@ -642,7 +633,7 @@
         });
       }
 
-      // 6. Voz para Texto & Texto para Voz (TTS via StreamElements)
+      // 6. Voz para Texto & Texto para Voz
       var recognition = null;
       var gravando = false;
       var textoConsolidado = '';
@@ -671,20 +662,15 @@
         };
 
         recognition.onerror = function(ev) {
-          if (ev.error === 'not-allowed') {
-            statusVoz.innerText = 'Permissão negada. Autorize o microfone.';
-          } else {
-            statusVoz.innerText = 'Erro: ' + ev.error;
-          }
+          statusVoz.innerText = 'Bloqueado pelo Telegram. Use o microfone do teclado ou o botão Chrome abaixo.';
         };
 
         recognition.onend = function() {
           if (gravando) {
             try { recognition.start(); } catch(e) {}
           } else {
-            btnVoz.innerText = '🎙️ Iniciar Escuta';
-            btnVoz.style.background = 'var(--btn-bg)';
-            statusVoz.innerText = 'Gravação encerrada.';
+            btnVoz.innerText = '🎙️ Escuta Web';
+            btnVoz.style.background = '#2481cc';
           }
         };
       }
@@ -692,18 +678,21 @@
       if (btnVoz) {
         btnVoz.addEventListener('click', function() {
           haptic();
-          if (!SpeechClass) return alert('Navegador sem suporte à API Web Speech.');
+          if (!SpeechClass) {
+            statusVoz.innerText = 'Use o microfone do teclado ou abra no Chrome abaixo.';
+            return;
+          }
 
           if (!gravando) {
             textoConsolidado = campoTexto.value.trim();
             try {
               recognition.start();
               gravando = true;
-              btnVoz.innerText = '⏹️ Parar Escuta';
+              btnVoz.innerText = '⏹️ Parar';
               btnVoz.style.background = '#d9534f';
-              statusVoz.innerText = 'Ouvindo... Fale agora.';
+              statusVoz.innerText = 'Ouvindo...';
             } catch(err) {
-              statusVoz.innerText = 'Falha ao iniciar.';
+              statusVoz.innerText = 'Use o microfone do teclado ou abra no Chrome abaixo.';
             }
           } else {
             gravando = false;
@@ -722,43 +711,21 @@
         });
       }
 
+      // Texto para Voz (Abre o MP3 gerado diretamente no reprodutor externo sem bloqueio do WebView)
       var btnFalarTexto = document.getElementById('btnFalarTexto');
-      var btnPararFala = document.getElementById('btnPararFala');
-      var playerTts = document.getElementById('playerTts');
-
-      if (btnFalarTexto && playerTts) {
+      if (btnFalarTexto) {
         btnFalarTexto.addEventListener('click', function() {
           haptic();
           var campoFala = document.getElementById('textoParaFalar');
           var texto = campoFala ? campoFala.value.trim() : '';
           var voz = document.getElementById('vozSelecionada').value || 'Camila';
-          var vel = parseFloat(document.getElementById('velocidadeVoz').value) || 1.0;
 
-          if (!texto) return alert('Digite ou cole um texto para ouvir.');
+          if (!texto) return alert('Digite ou cole um texto para gerar o áudio.');
 
           var textoCortado = texto.substring(0, 300);
           var urlAudio = 'https://api.streamelements.com/kappa/v2/speech?voice=' + voz + '&text=' + encodeURIComponent(textoCortado);
-
-          playerTts.pause();
-          playerTts.src = urlAudio;
-          playerTts.playbackRate = vel;
           
-          btnFalarTexto.innerText = '⏳ A carregar...';
-          playerTts.play().then(function() {
-            btnFalarTexto.innerText = '▶️ Ouvir Agora';
-          }).catch(function() {
-            btnFalarTexto.innerText = '▶️ Ouvir Agora';
-            abrirLink(urlAudio);
-          });
-        });
-      }
-
-      if (btnPararFala && playerTts) {
-        btnPararFala.addEventListener('click', function() {
-          haptic();
-          playerTts.pause();
-          playerTts.currentTime = 0;
-          if (btnFalarTexto) btnFalarTexto.innerText = '▶️ Ouvir Agora';
+          abrirLink(urlAudio);
         });
       }
 
