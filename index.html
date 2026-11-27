@@ -238,30 +238,22 @@
   <div id="tab-transcribe" class="tab-content">
     <div class="card">
       <label>🎙️ Voz para Texto (Ditado):</label>
-      <p style="font-size: 12px; color: var(--hint); margin: 0 0 8px 0;">Toque na caixa abaixo e use o microfone do teclado, ou clique no botão abaixo para usar no Chrome:</p>
-      <textarea id="textoTranscricao" placeholder="Toque aqui e aperte o microfone do seu teclado para ditar..."></textarea>
+      <p style="font-size: 12px; color: var(--hint); margin: 0 0 8px 0;">Toque na caixa abaixo e aperte o microfone do seu teclado para falar, ou abra no Chrome:</p>
+      <textarea id="textoTranscricao" placeholder="Toque aqui e use o microfone do teclado..."></textarea>
       <div class="grid-buttons">
         <button type="button" class="action-btn" id="btnCopiarTranscricao" style="background: #28a745;">📋 Copiar Texto</button>
-        <button type="button" class="action-btn" id="btnGravarVoz" style="background: #2481cc;">🎙️ Escuta Web</button>
+        <button type="button" class="action-btn btn-link-ext" data-url="https://lucidiojf.github.io/Quick-Tools/" style="background: #555;">🌐 Abrir no Chrome</button>
       </div>
-      <p id="statusGravador" style="font-size: 11px; color: var(--hint); margin: 6px 0 0 0; text-align: center;"></p>
-      <button type="button" class="action-btn btn-link-ext" data-url="https://lucidiojf.github.io/Quick-Tools/" style="background: #555; margin-top: 8px; font-size: 12px; padding: 9px;">
-        🌐 Abrir no Chrome (Desbloqueia Microfone)
-      </button>
     </div>
 
     <div class="card">
       <label for="textoParaFalar">🔊 Texto para Voz (Gerar Áudio MP3):</label>
-      <textarea id="textoParaFalar" placeholder="Digite ou cole o texto para ouvir ou baixar em MP3..."></textarea>
+      <p style="font-size: 12px; color: var(--hint); margin: 0 0 8px 0;">Digite o texto (ele será copiado automaticamente ao abrir o site):</p>
+      <textarea id="textoParaFalar" placeholder="Digite ou cole o texto aqui..."></textarea>
       
-      <select id="vozSelecionada">
-        <option value="Camila">Voz: Camila (Feminina PT-BR)</option>
-        <option value="Ricardo">Voz: Ricardo (Masculina PT-BR)</option>
-      </select>
-
       <div class="grid-buttons">
-        <button type="button" class="action-btn" id="btnFalarTexto" style="background: #2481cc;">▶️ Ouvir / Baixar MP3</button>
-        <button type="button" class="action-btn btn-link-ext" data-url="https://www.invertexto.com/texto-para-voz" style="background: #333;">🌐 Invertexto TTS</button>
+        <button type="button" class="action-btn btn-tts-ext" data-url="https://speechgen.io/pt/" style="background: #2481cc;">🗣️ SpeechGen (PT-BR)</button>
+        <button type="button" class="action-btn btn-tts-ext" data-url="https://www.invertexto.com/texto-para-voz" style="background: #333;">🔊 Invertexto TTS</button>
       </div>
     </div>
   </div>
@@ -633,101 +625,32 @@
         });
       }
 
-      // 6. Voz para Texto & Texto para Voz
-      var recognition = null;
-      var gravando = false;
-      var textoConsolidado = '';
-      var btnVoz = document.getElementById('btnGravarVoz');
-      var statusVoz = document.getElementById('statusGravador');
-      var campoTexto = document.getElementById('textoTranscricao');
-      var SpeechClass = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      if (SpeechClass) {
-        recognition = new SpeechClass();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = 'pt-BR';
-
-        recognition.onresult = function(event) {
-          var textoInterino = '';
-          for (var r = event.resultIndex; r < event.results.length; ++r) {
-            var pedaco = event.results[r][0].transcript;
-            if (event.results[r].isFinal) {
-              textoConsolidado += (textoConsolidado ? ' ' : '') + pedaco.trim();
-            } else {
-              textoInterino += pedaco;
-            }
-          }
-          campoTexto.value = (textoConsolidado + (textoInterino ? ' ' + textoInterino : '')).trim();
-        };
-
-        recognition.onerror = function(ev) {
-          statusVoz.innerText = 'Bloqueado pelo Telegram. Use o microfone do teclado ou o botão Chrome abaixo.';
-        };
-
-        recognition.onend = function() {
-          if (gravando) {
-            try { recognition.start(); } catch(e) {}
-          } else {
-            btnVoz.innerText = '🎙️ Escuta Web';
-            btnVoz.style.background = '#2481cc';
-          }
-        };
-      }
-
-      if (btnVoz) {
-        btnVoz.addEventListener('click', function() {
-          haptic();
-          if (!SpeechClass) {
-            statusVoz.innerText = 'Use o microfone do teclado ou abra no Chrome abaixo.';
-            return;
-          }
-
-          if (!gravando) {
-            textoConsolidado = campoTexto.value.trim();
-            try {
-              recognition.start();
-              gravando = true;
-              btnVoz.innerText = '⏹️ Parar';
-              btnVoz.style.background = '#d9534f';
-              statusVoz.innerText = 'Ouvindo...';
-            } catch(err) {
-              statusVoz.innerText = 'Use o microfone do teclado ou abra no Chrome abaixo.';
-            }
-          } else {
-            gravando = false;
-            try { recognition.stop(); } catch(e) {}
-          }
-        });
-      }
-
+      // 6. Voz para Texto & Texto para Voz (SpeechGen / Invertexto)
       var btnCopiarTranscricao = document.getElementById('btnCopiarTranscricao');
       if (btnCopiarTranscricao) {
         btnCopiarTranscricao.addEventListener('click', function() {
           haptic();
-          var txt = campoTexto.value;
+          var txt = document.getElementById('textoTranscricao').value;
           if (!txt) return alert('Nenhum texto para copiar.');
           navigator.clipboard.writeText(txt).then(function() { alert('Texto copiado com sucesso!'); });
         });
       }
 
-      // Texto para Voz (Abre o MP3 gerado diretamente no reprodutor externo sem bloqueio do WebView)
-      var btnFalarTexto = document.getElementById('btnFalarTexto');
-      if (btnFalarTexto) {
-        btnFalarTexto.addEventListener('click', function() {
-          haptic();
+      var btnsTtsExt = document.querySelectorAll('.btn-tts-ext');
+      btnsTtsExt.forEach(function(btn) {
+        btn.addEventListener('click', function() {
           var campoFala = document.getElementById('textoParaFalar');
           var texto = campoFala ? campoFala.value.trim() : '';
-          var voz = document.getElementById('vozSelecionada').value || 'Camila';
-
-          if (!texto) return alert('Digite ou cole um texto para gerar o áudio.');
-
-          var textoCortado = texto.substring(0, 300);
-          var urlAudio = 'https://api.streamelements.com/kappa/v2/speech?voice=' + voz + '&text=' + encodeURIComponent(textoCortado);
-          
-          abrirLink(urlAudio);
+          if (texto) {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto);
+              }
+            } catch(e) {}
+          }
+          abrirLink(this.getAttribute('data-url'));
         });
-      }
+      });
 
       // 7. Tradutor
       var btnTraduzir = document.getElementById('btnTraduzir');
