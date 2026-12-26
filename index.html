@@ -6,6 +6,8 @@
   <title>Quick Tools</title>
   
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Biblioteca leve para duplicar páginas de PDF localmente (Duplicador 2 em 1) -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
   <style>
     :root {
@@ -116,6 +118,32 @@
       text-align: center;
       font-size: 14px;
     }
+
+    /* Estilo do Duplicador 2 em 1 */
+    .upload-box {
+      border: 2px dashed #2481cc;
+      background: rgba(36, 129, 204, 0.06);
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .upload-box strong { color: #2481cc; font-size: 15px; display: block; margin-bottom: 4px; }
+    .upload-box span { font-size: 12px; color: var(--hint); }
+    .info-box {
+      background: #eef6ff;
+      border-left: 4px solid #2481cc;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: #222;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+    .info-box strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .info-box ol { margin: 0; padding-left: 18px; }
   </style>
 </head>
 <body>
@@ -134,6 +162,7 @@
     <button type="button" class="tab-btn" data-target="tab-translate">🌐 Tradutor</button>
     <button type="button" class="tab-btn" data-target="tab-calc">🔢 Calc</button>
     <button type="button" class="tab-btn" data-target="tab-media">🎵 Mídia</button>
+    <button type="button" class="tab-btn" data-target="tab-pdf2em1">🖨️ 2 em 1</button>
   </div>
 
   <!-- 1. WHATSAPP DIRETO -->
@@ -212,7 +241,7 @@
     </div>
   </div>
 
-  <!-- 5. IMAGEM PARA TEXTO (API LEVE + INVERTSXTO) -->
+  <!-- 5. IMAGEM PARA TEXTO (API LEVE + INVERTEXTO) -->
   <div id="tab-ocr" class="tab-content">
     <div class="card">
       <label for="ocrFotoInput">📄 Extrair Texto de Imagem (Rápido):</label>
@@ -234,16 +263,19 @@
     </div>
   </div>
 
-  <!-- 6. VOZ PARA TEXTO & TEXTO PARA VOZ (TTS) -->
+  <!-- 6. VOZ PARA TEXTO (TURBOSCRIBE) & TEXTO PARA VOZ (TTS) -->
   <div id="tab-transcribe" class="tab-content">
     <div class="card">
-      <label>🎙️ Voz para Texto (Ditado):</label>
-      <p style="font-size: 12px; color: var(--hint); margin: 0 0 8px 0;">Toque na caixa abaixo e aperte o microfone do seu teclado para falar, ou abra no Chrome:</p>
+      <label>🎙️ Voz para Texto (Ditado & TurboScribe):</label>
+      <p style="font-size: 12px; color: var(--hint); margin: 0 0 8px 0;">Toque abaixo e use o microfone do teclado, ou envie áudio/vídeo no TurboScribe:</p>
       <textarea id="textoTranscricao" placeholder="Toque aqui e use o microfone do teclado..."></textarea>
-      <div class="grid-buttons">
+      <div class="grid-buttons" style="margin-bottom: 10px;">
         <button type="button" class="action-btn" id="btnCopiarTranscricao" style="background: #28a745;">📋 Copiar Texto</button>
-        <button type="button" class="action-btn btn-link-ext" data-url="https://lucidiojf.github.io/Quick-Tools/" style="background: #555;">🌐 Abrir no Chrome</button>
+        <button type="button" class="action-btn btn-link-ext" data-url="https://turboscribe.ai/pt/" style="background: #ff5c00;">⚡ Abrir TurboScribe</button>
       </div>
+      <button type="button" class="action-btn btn-link-ext" data-url="https://lucidiojf.github.io/Quick-Tools/" style="background: #555; font-size: 12px; padding: 9px;">
+        🌐 Abrir Quick Tools no Chrome
+      </button>
     </div>
 
     <div class="card">
@@ -286,7 +318,7 @@
     </div>
   </div>
 
-  <!-- 9. CENTRAL DE MÚSICAS, VÍDEOS & SOUNDHOUND -->
+  <!-- 9. CENTRAL DE MÚSICAS, VÍDEOS, SOUNDHOUND & SHAZAM CANTAROLADO -->
   <div id="tab-media" class="tab-content">
     <div class="card">
       <label for="termoMusica">🎵 Pesquisar Artista / Música:</label>
@@ -297,9 +329,14 @@
         <button type="button" class="btn-busca-musica" data-plataforma="spotify">🟢 Spotify</button>
         <button type="button" class="btn-busca-musica" data-plataforma="soundcloud">🟠 SoundCloud</button>
       </div>
-      <button type="button" class="action-btn btn-link-ext" data-url="https://t.me/SoundHound_Bot" style="background: #ff5c00; margin-top: 10px;">
-        🟠 Abrir SoundHound Bot no Telegram
-      </button>
+      <div class="grid-buttons" style="margin-top: 10px;">
+        <button type="button" class="action-btn btn-link-ext" data-url="https://t.me/SoundHound_Bot" style="background: #ff5c00;">
+          🟠 SoundHound Bot
+        </button>
+        <button type="button" class="action-btn btn-link-ext" data-url="https://humtosearch.net/en/" style="background: #6f42c1;">
+          🎤 Cantarolar (Shazam)
+        </button>
+      </div>
     </div>
 
     <div class="card">
@@ -318,6 +355,35 @@
       <div class="grid-buttons">
         <button type="button" class="btn-link-ext" data-url="https://www.savethevideo.com/pt/downloader">🌐 SaveTheVideo</button>
         <button type="button" class="btn-link-ext" data-url="https://snapsave.app/pt">📲 SnapSave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. DUPLICADOR 2 EM 1 (PDF PARA IMPRESSÃO DUPLA NA EPSON) -->
+  <div id="tab-pdf2em1" class="tab-content">
+    <div class="card">
+      <h2 style="text-align: center; font-size: 18px; margin: 0 0 6px 0;">Duplicador 2 em 1</h2>
+      <p style="text-align: center; font-size: 12px; color: var(--hint); margin: 0 0 14px 0;">
+        Adiciona a 2ª via ao PDF para preencher os dois lados da folha na Epson.
+      </p>
+
+      <label for="pdfInput2em1" class="upload-box">
+        <strong>Toque para escolher o PDF</strong>
+        <span id="pdfNome2em1">Localize a receita ou arquivo baixado no aparelho</span>
+      </label>
+      <input type="file" id="pdfInput2em1" accept="application/pdf" style="display: none;">
+
+      <button type="button" class="action-btn" id="btnDuplicarPdf" style="background: #28a745; display: none;">
+        📄 Gerar e Baixar PDF Duplicado (2 vias)
+      </button>
+      <p id="statusPdf2em1" style="font-size: 12px; color: var(--hint); text-align: center; margin: 8px 0 0 0;"></p>
+
+      <div class="info-box">
+        <strong>Ao imprimir pelo celular:</strong>
+        <ol>
+          <li>Abra o PDF gerado no app de impressão ou leitor de PDF.</li>
+          <li>Defina o layout para <b>2 páginas por folha</b> em <b>Paisagem</b>.</li>
+        </ol>
       </div>
     </div>
   </div>
@@ -755,6 +821,65 @@
           }
         });
       });
+
+      // 10. Duplicador de PDF 2 em 1 (pdf-lib)
+      var pdfInput2em1 = document.getElementById('pdfInput2em1');
+      var pdfNome2em1 = document.getElementById('pdfNome2em1');
+      var btnDuplicarPdf = document.getElementById('btnDuplicarPdf');
+      var statusPdf2em1 = document.getElementById('statusPdf2em1');
+
+      if (pdfInput2em1) {
+        pdfInput2em1.addEventListener('change', function() {
+          if (this.files && this.files[0]) {
+            pdfNome2em1.innerText = 'Selecionado: ' + this.files[0].name;
+            btnDuplicarPdf.style.display = 'block';
+            statusPdf2em1.innerText = '';
+          }
+        });
+      }
+
+      if (btnDuplicarPdf) {
+        btnDuplicarPdf.addEventListener('click', async function() {
+          haptic();
+          if (!pdfInput2em1.files || !pdfInput2em1.files[0]) return alert('Escolha um PDF primeiro.');
+          if (typeof PDFLib === 'undefined') return alert('Aguarde o carregamento do módulo PDF ou verifique sua internet.');
+
+          var file = pdfInput2em1.files[0];
+          statusPdf2em1.innerText = 'Processando e duplicando páginas...';
+          btnDuplicarPdf.disabled = true;
+
+          try {
+            var arrayBuffer = await file.arrayBuffer();
+            var srcDoc = await PDFLib.PDFDocument.load(arrayBuffer);
+            var outDoc = await PDFLib.PDFDocument.create();
+            var pageIndices = srcDoc.getPageIndices();
+
+            // Duplica cada página em sequência (1, 1, 2, 2...) para impressão 2 por folha
+            for (var i = 0; i < pageIndices.length; i++) {
+              var copiedPages = await outDoc.copyPages(srcDoc, [pageIndices[i], pageIndices[i]]);
+              outDoc.addPage(copiedPages[0]);
+              outDoc.addPage(copiedPages[1]);
+            }
+
+            var pdfBytes = await outDoc.save();
+            var blob = new Blob([pdfBytes], { type: 'application/pdf' });
+            var url = URL.createObjectURL(blob);
+
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = file.name.replace(/\.pdf$/i, '') + '_2vias.pdf';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            statusPdf2em1.innerText = 'Pronto! PDF duplicado salvo em Downloads.';
+            btnDuplicarPdf.disabled = false;
+          } catch (err) {
+            statusPdf2em1.innerText = 'Erro ao processar o PDF. Verifique se não está protegido por senha.';
+            btnDuplicarPdf.disabled = false;
+          }
+        });
+      }
 
       // Links Externos Gerais
       var linksExt = document.querySelectorAll('.btn-link-ext');
